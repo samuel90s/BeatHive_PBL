@@ -1,0 +1,36 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: beathive_app
+    volumes:
+      - .:/var/www
+    networks:
+      - beathive_network
+
+  db: # Nama ini yang digunakan sebagai DB_HOST di .env
+    image: mysql:8.0
+    container_name: beathive_db
+    environment:
+      MYSQL_DATABASE: beathive_web
+      MYSQL_ROOT_PASSWORD: root_password_kamu
+    networks:
+      - beathive_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: beathive_nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www
+      - ./nginx/conf.d:/etc/nginx/conf.d
+    depends_on:
+      - app
+    networks:
+      - beathive_network
+
+networks:
+  beathive_network:
+    driver: bridge
